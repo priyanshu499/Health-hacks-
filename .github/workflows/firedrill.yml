@@ -1,0 +1,26 @@
+# Firedrill: AI users try each pull request in real browsers and comment with what
+# happened. It never blocks a merge. Check the build and start commands below.
+name: Firedrill
+on:
+  pull_request:
+permissions:
+  contents: read
+  # Proves to Firedrill which repository and pull request this is. No secrets needed.
+  id-token: write
+jobs:
+  firedrill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # Install and build your app here, as your other workflows do.
+      - run: echo "Replace this step with your build"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Let Firedrill's AI users try it
+        run: npx -y @firedrill-run/cli@3 pull-request --start "echo \"Replace with the command that serves your app\" && exit 1" --port 3000
+        env:
+          FIREDRILL_API_URL: https://api.firedrill.run
+          # Only to fetch Cloudflare's tunnel program without GitHub's limit for anonymous requests.
+          GITHUB_TOKEN: ${{ github.token }}
